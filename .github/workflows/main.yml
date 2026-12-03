@@ -1,0 +1,55 @@
+
+name: Gerar AAB Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Extrair projeto
+        run: |
+          unzip Castelo_Rei_das_Sombras_Projeto_Android.zip -d projeto
+
+      - name: Instalar dependências
+        working-directory: projeto/Castelo_Rei_das_Sombras_Android
+        run: npm install
+
+      - name: Adicionar Android
+        working-directory: projeto/Castelo_Rei_das_Sombras_Android
+        run: npx cap add android
+
+      - name: Sincronizar Android
+        working-directory: projeto/Castelo_Rei_das_Sombras_Android
+        run: npx cap sync android
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Gerar APK de teste
+        working-directory: projeto/Castelo_Rei_das_Sombras_Android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: Disponibilizar AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Castelo-Rei-das-Sombras-AAB
+          path: projeto/Castelo_Rei_das_Sombras_Android/android/app/build/outputs/bundle/release/*.aab
